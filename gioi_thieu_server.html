@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giới Thiệu Cơ Chế & Phù Phép Server Minecraft 26.3</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181b24;
+      --surface-2: #222634;
+      --border: #2e3446;
+      --text: #e6e8f0;
+      --muted: #9aa3b8;
+      --accent: #4ade80;
+      --accent-2: #38bdf8;
+      --purple: #c084fc;
+      --gold: #fbbf24;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+    header {
+      background: linear-gradient(135deg, #161b29 0%, #1e1633 50%, #112420 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 20px 36px;
+      text-align: center;
+    }
+    .badge-ver {
+      display: inline-block;
+      background: rgba(74, 222, 128, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+    header h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #fff, #a7f3d0, #bae6fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header p {
+      max-width: 720px;
+      margin: 0 auto 20px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+    .cmd-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+    .cmd-box code {
+      color: var(--gold);
+      font-family: Consolas, monospace;
+      font-weight: 700;
+      font-size: 1rem;
+      background: rgba(251, 191, 36, 0.12);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .nav-tabs {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 17, 23, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 16px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent-2); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #09150e;
+      border-color: var(--accent);
+    }
+    .container {
+      max-width: 1180px;
+      margin: 28px auto 0;
+      padding: 0 20px;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+    .section-title {
+      font-size: 1.45rem;
+      margin-bottom: 6px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-sub {
+      color: var(--muted);
+      margin-bottom: 22px;
+      font-size: 0.95rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #475569;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .card h3 {
+      font-size: 1.05rem;
+      color: var(--accent-2);
+    }
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      background: var(--surface-2);
+      color: var(--gold);
+      border: 1px solid var(--border);
+    }
+    .card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .pack-list {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: #7dd3fc;
+      font-family: Consolas, monospace;
+    }
+    /* Enchantment Search & Filter */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      background: var(--surface);
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .controls input, .controls select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .controls input { flex: 1; min-width: 240px; }
+    .controls input:focus, .controls select:focus { border-color: var(--accent); }
+    .count-badge {
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    th {
+      background: var(--surface-2);
+      color: #fff;
+      padding: 12px 14px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .ench-name { font-weight: 700; color: #fff; }
+    .ench-curse { color: var(--danger); }
+    .ench-lvl {
+      display: inline-block;
+      background: rgba(192, 132, 252, 0.15);
+      color: var(--purple);
+      padding: 1px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+    .ench-item { color: var(--gold); font-size: 0.85rem; font-weight: 600; }
+    .ench-conflict { color: #94a3b8; font-size: 0.8rem; margin-top: 4px; font-style: italic; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge-ver">MINECRAFT PAPER 26.3 • VANILLA+ EXPANSION</div>
+  <h1>Cẩm Nang Sinh Tồn &amp; Cơ Chế Server</h1>
+  <p>Tổng hợp toàn bộ nâng cấp thế giới, công trình hầm ngục, sinh vật, dân làng và hơn 175 phù phép tùy chỉnh đã Việt hóa hoàn chỉnh.</p>
+  <div class="cmd-box">
+    <span>Xem nhanh trong game:</span>
+    <code>/phuphep</code>
+    <span style="color:var(--muted);font-size:0.82rem;">(Tự thu hồi sau 60s hoặc khi ném ra)</span>
+  </div>
+</header>
+
+<nav class="nav-tabs">
+  <button class="tab-btn active" onclick="switchTab('world', this)">🌍 Thế Giới &amp; Công Trình</button>
+  <button class="tab-btn" onclick="switchTab('gameplay', this)">⚔️ Cơ Chế &amp; Sinh Vật</button>
+  <button class="tab-btn" onclick="switchTab('enchants', this)">✨ Tra Cứu 175 Phù Phép</button>
+</nav>
+
+<div class="container">
+
+  <!-- TAB 1: THẾ GIỚI & CÔNG TRÌNH -->
+  <div id="tab-world" class="section active">
+    <h2 class="section-title">🌍 Đại Tu Địa Hình &amp; Ba Chiều Không Gian</h2>
+    <p class="section-sub">Toàn bộ Overworld, Nether và The End đều được tái cấu trúc với hàng trăm quần xã sinh vật (biomes) và công trình khám phá mới.</p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-header">
+          <h3>Overworld Siêu Thực &amp; Vách Đá</h3>
+          <span class="tag">Địa hình</span>
+        </div>
+        <p>Tái tạo toàn bộ địa hình mặt đất với núi non hùng vĩ, hẻm núi sâu, sông ngòi uốn lượn tự nhiên, vách đá dựng đứng và thảm thực vật chi tiết hơn mà vẫn giữ nguyên block Vanilla.</p>
+        <div class="pack-list">Terralith • Tectonic • Clifftree • Geophilic</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Nether Địa Ngục Rực Lửa</h3>
+          <span class="tag">The Nether</span>
+        </div>
+        <p>Bổ sung hơn 8 quần xã sinh vật mới cho Nether cùng các pháo đài, tàn tích cổ đại, quái vật biến thể và chiến lợi phẩm hiếm cho người ưa mạo hiểm.</p>
+        <div class="pack-list">Incendium Legacy</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>The End &amp; Trận Chiến Rồng Cuối</h3>
+          <span class="tag">The End</span>
+        </div>
+        <p>Biến vùng đất Hư Không trống trải thành quần đảo kỳ bí với nhiều biome mới, đồng thời nâng cấp toàn diện trận đấu trùm Ender Dragon trở nên kịch tính và thử thách hơn.</p>
+        <div class="pack-list">Nullscape • True Ending</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Đại Tu Toàn Bộ Công Trình Gốc (DnT)</h3>
+          <span class="tag">Overhaul</span>
+        </div>
+        <p>Xây mới hoàn toàn quy mô, bẫy, giải đố và kho báu cho hầu hết công trình Vanilla: Thành Cổ (Ancient City), Đền Sa Mạc, Đền Rừng, Hầm Mỏ, Đền Đài Đại Dương, Tiền Đồn Cướp Bóc, Pháo Đài End, Nhà Phù Thủy và Biệt Thự Rừng.</p>
+        <div class="pack-list">Dungeons &amp; Taverns • DnT Overhaul (9 gói)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Hệ Thống Làng Mạc &amp; Thị Trấn Mới</h3>
+          <span class="tag">Khám phá</span>
+        </div>
+        <p>Bổ sung các ngôi làng theo chủ đề riêng biệt như Làng Rừng Rậm (Jungle Villages), Thị Trấn Ven Biển (Tidal Towns) cùng hàng loạt công trình nhỏ rải rác khắp hành trình khám phá.</p>
+        <div class="pack-list">Towns and Towers (T&amp;T) • Tidal Towns • Qrafty's Jungle Villages • Trek</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: CƠ CHẾ & SINH VẬT -->
+  <div id="tab-gameplay" class="section">
+    <h2 class="section-title">⚔️ Cơ Chế Sinh Tồn, Dân Làng &amp; Tối Ưu</h2>
+    <p class="section-sub">Các tính năng giúp thế giới sống động hơn, chiến đấu đã tay hơn và giảm thiểu giật lag trên server.</p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-header">
+          <h3>Lính Gác &amp; Nhiệm Vụ Dân Làng</h3>
+          <span class="tag">Dân làng</span>
+        </div>
+        <p>Dân làng có thể trở thành 4 lớp lính bảo vệ (Kiếm sĩ, Cung thủ, Nỏ thủ, Giáo thủ) biết dùng Totem hồi sinh chống quái. Ngoài ra bạn có thể nhận nhiệm vụ từ dân làng để kiếm phần thưởng.</p>
+        <div class="pack-list">Villager Guards • Villagers Tasks</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Quái Vật Nâng Cấp &amp; Đa Dạng Hóa</h3>
+          <span class="tag">Chiến đấu</span>
+        </div>
+        <p>Quái vật có AI thông minh hơn, trang bị đa dạng và nhiều biến thể ngoại hình/chủng loại mới xuất hiện theo từng vùng đất, giúp trải nghiệm PvE không còn nhàm chán.</p>
+        <div class="pack-list">Enhanced Mobs • More Mobs</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Ánh Sáng Động (Dynamic Lights)</h3>
+          <span class="tag">Tiện ích</span>
+        </div>
+        <p>Cầm đuốc, đèn lồng hoặc các vật phẩm phát sáng trên tay (hoặc ném xuống đất) sẽ tự động tỏa sáng xung quanh mà không cần cài mod phía client.</p>
+        <div class="pack-list">Dynamic Lights v5.5</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Gỡ Bỏ Xung Đột Phù Phép Gốc</h3>
+          <span class="tag">Phù phép</span>
+        </div>
+        <p>Cho phép ép chung tất cả các loại <b>Protection</b> (Lửa, Nổ, Đạn, Thường) lên cùng 1 mảnh giáp, và ép chung <b>Sharpness + Smite + Bane of Arthropods</b> lên cùng 1 vũ khí.</p>
+        <div class="pack-list">Compatible Protection • Compatible Sword</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Gom Kinh Nghiệm &amp; Tối Ưu Vanilla</h3>
+          <span class="tag">Hiệu năng</span>
+        </div>
+        <p>Tự động gộp các hạt XP rơi gần nhau thành một khối duy nhất và hút thẳng vào người chơi để chống lag khi farm, kết hợp các tinh chỉnh chất lượng trải nghiệm Vanilla.</p>
+        <div class="pack-list">Clumps • Vanilla Refresh • Sổ Tay Phù Phép</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: TRA CỨU PHÙ PHÉP -->
+  <div id="tab-enchants" class="section">
+    <h2 class="section-title">✨ Từ Điển Phù Phép Tùy Chỉnh</h2>
+    <p class="section-sub">Bao gồm toàn bộ phù phép từ <b>Enchants Plus</b>, <b>True Shot</b> và <b>Enchantments Encore</b> (đã cập nhật đúng tên tiếng Việt trên server).</p>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Tìm theo tên phù phép, vật phẩm (vd: kiếm, giày, khiên) hoặc tác dụng..." onkeyup="filterEnchants()" />
+      <select id="catFilter" onchange="filterEnchants()">
+        <option value="ALL">Tất cả nhóm (175+)</option>
+        <option value="Vũ khí cận chiến">Vũ khí cận chiến (Kiếm, Rìu, Giáo, Chùy)</option>
+        <option value="Cung, Nỏ & Đinh ba">Cung, Nỏ &amp; Đinh ba</option>
+        <option value="Mũ, Giáp & Khiên">Mũ, Giáp, Quần &amp; Khiên</option>
+        <option value="Giày & Cánh Elytra">Giày, Cánh Elytra &amp; Kích thước</option>
+        <option value="Công cụ & Tự sửa">Công cụ, Nông nghiệp, Câu cá &amp; Tự sửa</option>
+        <option value="Thú cưng & Yên cưỡi">Thú cưng, Yên cưỡi &amp; Dây Ghast</option>
+        <option value="Hào quang (Aura)">15 Hào Quang Làm Màu (Mũ)</option>
+        <option value="Lời nguyền">Danh sách Lời Nguyền (Curses)</option>
+      </select>
+      <div class="count-badge" id="resultCount">Đang hiển thị: 0</div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:24%">Tên Phù Phép</th>
+            <th style="width:8%">Cấp</th>
+            <th style="width:20%">Dùng Cho</th>
+            <th style="width:48%">Tác Dụng &amp; Lưu Ý Xung Đột</th>
+          </tr>
+        </thead>
+        <tbody id="enchantTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const ENCHANTS = [
+  // VŨ KHÍ CẬN CHIẾN
+  { name: "Chém Như Quạt Chả", lvl: "V", cat: "Vũ khí cận chiến", item: "Kiếm, rìu, đinh ba", desc: "Tốc độ đánh +12,5% mỗi cấp (cấp V là +62,5%).", conflict: "Xung đột: Vươn Tay Chọc Xa" },
+  { name: "Vươn Tay Chọc Xa", lvl: "II", cat: "Vũ khí cận chiến", item: "Kiếm", desc: "Tầm đánh xa thêm 0,5 block mỗi cấp.", conflict: "Xung đột: Chém Như Quạt Chả" },
+  { name: "Khía Cạnh Băng Giá", lvl: "II", cat: "Vũ khí cận chiến", item: "Kiếm, rìu, giáo...", desc: "Mỗi đòn đánh có 10% (I) hoặc 20% (II) đóng băng mục tiêu 3s trong khối băng (trừ Boss).", conflict: "Xung đột: Fire Aspect, Chém Nhả Tơ Nhện" },
+  { name: "Chém Nhả Tơ Nhện", lvl: "II", cat: "Vũ khí cận chiến", item: "Kiếm, rìu...", desc: "Đánh trúng đặt mạng nhện ngay chân mục tiêu (nếu ô trống).", conflict: "Xung đột: Fire Aspect, Khía Cạnh Băng Giá" },
+  { name: "Đồ Tể Săn Trùm", lvl: "V", cat: "Vũ khí cận chiến", item: "Rìu, kiếm, giáo, chùy, đinh ba", desc: "Tăng mạnh sát thương lên các loại Boss.", conflict: "Xung đột nhóm Bane, Chém Nhanh Như Máy & sát thương gốc" },
+  { name: "Khắc Tinh Dân End", lvl: "V", cat: "Vũ khí cận chiến", item: "Rìu, kiếm, giáo, chùy, đinh ba", desc: "Tăng sát thương lên quái vật ở The End.", conflict: "Xung đột nhóm Bane & sát thương gốc" },
+  { name: "Khắc Tinh Địa Ngục", lvl: "V", cat: "Vũ khí cận chiến", item: "Rìu, kiếm, giáo, chùy, đinh ba", desc: "Tăng sát thương lên quái vật ở Nether.", conflict: "Xung đột nhóm Bane & sát thương gốc" },
+  { name: "Diệt Bọn Cướp Làng", lvl: "V", cat: "Vũ khí cận chiến", item: "Rìu, kiếm, giáo, chùy, đinh ba", desc: "Tăng sát thương lên lũ Illager đi raid làng.", conflict: "Xung đột nhóm Bane & sát thương gốc" },
+  { name: "Chém Nhanh Như Máy", lvl: "V", cat: "Vũ khí cận chiến", item: "Vũ khí cận chiến", desc: "Tăng tốc độ đánh cận chiến, vung vũ khí chóng cả mặt.", conflict: "Xung đột nhóm Bane & sát thương gốc" },
+  { name: "Hút Máu Con Đỉa", lvl: "I", cat: "Vũ khí cận chiến", item: "Kiếm, giáo, rìu, đinh ba, chùy", desc: "Đánh trúng mục tiêu là tự hồi máu cho bản thân.", conflict: "" },
+  { name: "Học Giả Chém Quái", lvl: "III", cat: "Vũ khí cận chiến", item: "Vũ khí cận chiến", desc: "Giết quái rớt ra nhiều kinh nghiệm hơn.", conflict: "Xung đột: Học Giả Đào Đá" },
+  { name: "Đỡ Đòn Bằng Vũ Khí", lvl: "I", cat: "Vũ khí cận chiến", item: "Kiếm, giáo, rìu, chùy", desc: "Cho phép dùng vũ khí chặn đòn cận chiến như cầm khiên.", conflict: "Xung đột: Họ Đòn Đánh (Aspect), Gõ Đầu Cho Ngoan" },
+  { name: "Bắn Trúng Kêu Tinh", lvl: "I", cat: "Vũ khí cận chiến", item: "Cung, nỏ, mọi vũ khí cận chiến", desc: "Đánh hoặc bắn trúng địch là phát tiếng ping nghe cực đã tai.", conflict: "" },
+  { name: "Gõ Đầu Cho Ngoan", lvl: "III", cat: "Vũ khí cận chiến", item: "Kiếm, giáo, chùy", desc: "Có tỷ lệ làm mục tiêu hiền khô không đánh trả trong chốc lát.", conflict: "Xung đột: Họ Aspect, Fire Aspect, Đỡ Đòn Bằng Vũ Khí, Móc Túi Dân Làng" },
+  { name: "Đòn Đánh Đói Mốc Mồm", lvl: "II", cat: "Vũ khí cận chiến", item: "Kiếm, giáo, chùy", desc: "Chém trúng gây hiệu ứng Hunger (đói cồn cào).", conflict: "Xung đột: Mọi Aspect khác, Fire Aspect, Đỡ Đòn Bằng Vũ Khí" },
+  { name: "Đòn Đánh Đẻ Bọ", lvl: "II", cat: "Vũ khí cận chiến", item: "Kiếm, giáo, chùy", desc: "Chém trúng gây hiệu ứng Nhiễm Ký Sinh (Infested, đẻ bọ bạc).", conflict: "Xung đột: Mọi Aspect khác & Fire Aspect" },
+  { name: "Đòn Đánh Bay Lên Giời", lvl: "II", cat: "Vũ khí cận chiến", item: "Kiếm, giáo, chùy", desc: "Chém trúng làm mục tiêu bay lơ lửng lên trời (Levitation).", conflict: "Xung đột: Mọi Aspect khác & Fire Aspect" },
+  { name: "Đòn Đánh Nhây Nhựa", lvl: "II", cat: "Vũ khí cận chiến", item: "Kiếm, giáo, chùy", desc: "Chém trúng gây hiệu ứng Rỉ Nhầy (Oozing, đẻ slime).", conflict: "Xung đột: Mọi Aspect khác & Fire Aspect" },
+  { name: "Đòn Đánh Tẩm Độc", lvl: "II", cat: "Vũ khí cận chiến", item: "Kiếm, giáo, chùy", desc: "Chém trúng khiến mục tiêu trúng độc (Poison).", conflict: "Xung đột: Mọi Aspect khác & Fire Aspect" },
+  { name: "Đòn Đánh Lề Mề", lvl: "II", cat: "Vũ khí cận chiến", item: "Kiếm, giáo, chùy", desc: "Chém trúng làm mục tiêu bị làm chậm (Slowness).", conflict: "Xung đột: Mọi Aspect khác & Fire Aspect" },
+  { name: "Đòn Đánh Yếu Xìu", lvl: "II", cat: "Vũ khí cận chiến", item: "Kiếm, giáo, chùy", desc: "Chém trúng gây hiệu ứng Yếu Ớt (Weakness).", conflict: "Xung đột: Mọi Aspect khác & Fire Aspect" },
+  { name: "Đòn Đánh Nhả Tơ", lvl: "II", cat: "Vũ khí cận chiến", item: "Kiếm, giáo, chùy", desc: "Chém trúng gây hiệu ứng Đan Mạng Nhện (Weaving).", conflict: "Xung đột: Mọi Aspect khác & Fire Aspect" },
+  { name: "Đòn Đánh Gió Thổi", lvl: "II", cat: "Vũ khí cận chiến", item: "Kiếm, giáo, chùy", desc: "Chém trúng gây hiệu ứng Tụ Gió (Wind Charged) hất văng địch.", conflict: "Xung đột: Mọi Aspect khác & Fire Aspect" },
+  { name: "Đòn Đánh Khô Héo", lvl: "II", cat: "Vũ khí cận chiến", item: "Kiếm, giáo, chùy", desc: "Chém trúng gây hiệu ứng Wither rút máu liên tục.", conflict: "Xung đột: Mọi Aspect khác & Fire Aspect" },
+  { name: "Đạp Xuống Ngựa", lvl: "I", cat: "Vũ khí cận chiến", item: "Giáo", desc: "Đâm giáo tụ lực trúng là hất văng đứa cưỡi khỏi thú cưỡi.", conflict: "" },
+  { name: "Xiên Chết Đứng", lvl: "III", cat: "Vũ khí cận chiến", item: "Giáo", desc: "Đâm giáo tụ lực trúng là ghim chặt mục tiêu đứng im tại chỗ.", conflict: "Xung đột: Đâm Lao (Impaling)" },
+  { name: "Kỵ Sĩ Húc Thẳng", lvl: "III", cat: "Vũ khí cận chiến", item: "Giáo", desc: "Đang cưỡi thú mà xiên giáo thì sát thương tăng mạnh.", conflict: "" },
+  { name: "Thiên Lôi Giáng Thế", lvl: "I", cat: "Vũ khí cận chiến", item: "Chùy (Mace)", desc: "Rơi từ độ cao ít nhất 8 block rồi nện chùy là gọi sét đánh vỡ đầu địch.", conflict: "Xung đột: Thiên Thạch Giáng Lâm" },
+  { name: "Thiên Thạch Giáng Lâm", lvl: "I", cat: "Vũ khí cận chiến", item: "Chùy (Mace)", desc: "Rơi từ độ cao ít nhất 8 block rồi nện chùy là đốt cháy rực cả khu vực.", conflict: "Xung đột: Thiên Lôi Giáng Thế" },
+
+  // CUNG, NỎ & ĐINH BA
+  { name: "Bắn Thẳng Như Ruột Ngựa", lvl: "I", cat: "Cung, Nỏ & Đinh ba", item: "Cung", desc: "Tên bay thẳng tắp, không chịu trọng lực rơi (biến mất sau 10s hoặc y=330).", conflict: "" },
+  { name: "Bắn Thẳng Tắp", lvl: "II", cat: "Cung, Nỏ & Đinh ba", item: "Cung, nỏ", desc: "Tên bay thẳng không rơi cho tới khi hết đà (cấp II bay thẳng lâu hơn).", conflict: "" },
+  { name: "Tên Tẩm Độc", lvl: "I", cat: "Cung, Nỏ & Đinh ba", item: "Cung", desc: "Tên thường biến thành tên Poison kéo dài (không nhặt lại được).", conflict: "" },
+  { name: "Tên Nổ Gió Lốc", lvl: "I", cat: "Cung, Nỏ & Đinh ba", item: "Cung", desc: "Tên cắm xuống đất là nổ một luồng gió (Wind Charge) ngay chỗ đó.", conflict: "" },
+  { name: "Đạn Bay Xé Gió", lvl: "I", cat: "Cung, Nỏ & Đinh ba", item: "Cung, nỏ, đinh ba", desc: "Tăng gấp đôi tốc độ bay của tên và đinh ba bắn ra.", conflict: "" },
+  { name: "Bắn Tiết Kiệm Đạn", lvl: "I", cat: "Cung, Nỏ & Đinh ba", item: "Cung, nỏ", desc: "50% cơ hội không tốn tên, tên thuốc hay pháo hoa khi bắn.", conflict: "Xung đột: Vô Tận (Infinity)" },
+  { name: "Đạn Cối Tự Sát", lvl: "II", cat: "Cung, Nỏ & Đinh ba", item: "Cung, nỏ", desc: "Tên bắn trúng mục tiêu là phát nổ.", conflict: "Xung đột nhóm đạn đặc biệt & Vô Tận" },
+  { name: "Phát Bắn Vô Định", lvl: "I", cat: "Cung, Nỏ & Đinh ba", item: "Cung, nỏ", desc: "Bắn trúng ai là đá người đó dịch chuyển ngẫu nhiên trên mặt đất.", conflict: "Xung đột nhóm đạn đặc biệt & Vô Tận" },
+  { name: "Nỏ Gọi Hàm Cá Sấu", lvl: "I", cat: "Cung, Nỏ & Đinh ba", item: "Nỏ", desc: "Tên găm xuống đâu là mọc hàm Evoker cắn nát chỗ đó.", conflict: "Xung đột nhóm đạn đặc biệt, Nạp Nhanh & Vô Tận" },
+  { name: "Pháo Hoa Bắn Thẳng", lvl: "V", cat: "Cung, Nỏ & Đinh ba", item: "Cung, nỏ", desc: "Tên bay tới đâu nổ pháo hoa rầm trời tới đó.", conflict: "Xung đột nhóm đạn đặc biệt & Vô Tận" },
+  { name: "Thả Đe Vỡ Đầu", lvl: "I", cat: "Cung, Nỏ & Đinh ba", item: "Cung, nỏ", desc: "Tên rơi xuống đâu là triệu hồi cái đe rớt thẳng xuống đè bẹp chỗ đó.", conflict: "Xung đột nhóm đạn đặc biệt & Vô Tận" },
+  { name: "Hố Đen Hút Quái", lvl: "I", cat: "Cung, Nỏ & Đinh ba", item: "Cung, nỏ", desc: "Bắn trúng đâu là gom hết quái trong bán kính 5 block lại một cục.", conflict: "Xung đột nhóm đạn đặc biệt & Vô Tận" },
+  { name: "Bắn Tên Gọi Sét", lvl: "I", cat: "Cung, Nỏ & Đinh ba", item: "Cung, nỏ", desc: "Có tỷ lệ gọi sét đánh trúng mục tiêu nếu chỗ đó nhìn thấy trời.", conflict: "Xung đột nhóm đạn đặc biệt & Vô Tận" },
+  { name: "Mũi Tên Đọng Độc", lvl: "I", cat: "Cung, Nỏ & Đinh ba", item: "Cung, nỏ", desc: "Bắn tên tẩm thuốc trúng block sẽ để lại vùng mây thuốc kéo dài.", conflict: "" },
+  { name: "Thợ Săn Bóng Ma Đêm", lvl: "V", cat: "Cung, Nỏ & Đinh ba", item: "Cung, nỏ", desc: "Tăng mạnh sát thương khi bắn Phantom.", conflict: "" },
+  { name: "Mưa Điềm Gở", lvl: "I", cat: "Cung, Nỏ & Đinh ba", item: "Đinh ba", desc: "Ném đinh ba găm xuống đâu là gọi đạn điềm gở từ trên trời rơi xuống.", conflict: "Xung đột nhóm Đinh ba (Riptide, Channeling...)" },
+  { name: "Triệu Hồi Cá Nóc", lvl: "I", cat: "Cung, Nỏ & Đinh ba", item: "Đinh ba", desc: "Có tỷ lệ đẻ ra con cá nóc nếu ném đinh ba trúng mục tiêu dưới nước.", conflict: "Xung đột nhóm Đinh ba" },
+  { name: "Gió Biển Thổi Bay", lvl: "III", cat: "Cung, Nỏ & Đinh ba", item: "Đinh ba", desc: "Ném đinh ba trúng địch là nổ gió hất văng mục tiêu đi.", conflict: "Xung đột nhóm Đinh ba" },
+  { name: "Hoán Đổi Vị Trí", lvl: "I", cat: "Cung, Nỏ & Đinh ba", item: "Đinh ba", desc: "Ném đinh ba trúng đứa nào là đổi chỗ ngay lập tức với nó.", conflict: "Xung đột nhóm Đinh ba" },
+
+  // MŨ, GIÁP & KHIÊN
+  { name: "Kính Nhìn Đêm Xuyên Màn", lvl: "I", cat: "Mũ, Giáp & Khiên", item: "Mũ", desc: "Biến mũ thành kính nhìn đêm, hang tối cũng sáng như ban ngày.", conflict: "Xung đột: Đèn Pha Trên Đầu, Vương Miện Ăn Chực & Lời Nguyền Mắt" },
+  { name: "Đèn Pha Trên Đầu", lvl: "III", cat: "Mũ, Giáp & Khiên", item: "Mũ", desc: "Tự phát sáng xung quanh khi trên đầu không bị che khuất.", conflict: "Xung đột: Kính Nhìn Đêm, Vương Miện Ăn Chực" },
+  { name: "Vương Miện Ăn Chực", lvl: "I", cat: "Mũ, Giáp & Khiên", item: "Mũ", desc: "Nhận hiệu ứng Anh Hùng Làng giảm giá trade nhưng mũ tụt độ bền dần.", conflict: "Xung đột: Kính Nhìn Đêm, Đèn Pha Trên Đầu" },
+  { name: "Mũ Ẩn Danh Trốn Nợ", lvl: "I", cat: "Mũ, Giáp & Khiên", item: "Mũ", desc: "Giấu tiệt bảng tên trên đầu, khỏi sợ bị phát hiện.", conflict: "" },
+  { name: "Mắt Thần Soi Đồ Rơi", lvl: "III", cat: "Mũ, Giáp & Khiên", item: "Mũ", desc: "Phát sáng mấy món đồ rơi trên đất trong bán kính 4-12 block tùy cấp.", conflict: "" },
+  { name: "Máu Trâu Chó", lvl: "III", cat: "Mũ, Giáp & Khiên", item: "Áo giáp", desc: "Tăng máu tối đa +1 tim mỗi cấp (cấp III là +3 tim).", conflict: "" },
+  { name: "Tịch Thu Tên Địch", lvl: "IV", cat: "Mũ, Giáp & Khiên", item: "Áo giáp", desc: "Khi bị tên bắn trúng, có 20% mỗi cấp nhận lại một mũi tên (cấp IV là 80%).", conflict: "" },
+  { name: "Bảo Kê Ban Ngày", lvl: "IV", cat: "Mũ, Giáp & Khiên", item: "Mũ, áo, quần, giày", desc: "Chống chịu gấp đôi Protection thường nhưng chỉ tác dụng ban ngày ở Overworld.", conflict: "Xung đột nhóm Bảo Kê & Protection gốc" },
+  { name: "Bảo Kê Ban Đêm", lvl: "IV", cat: "Mũ, Giáp & Khiên", item: "Mũ, áo, quần, giày", desc: "Chống chịu gấp đôi Protection thường nhưng chỉ tác dụng ban đêm ở Overworld.", conflict: "Xung đột nhóm Bảo Kê & Protection gốc" },
+  { name: "Bảo Kê Địa Ngục", lvl: "IV", cat: "Mũ, Giáp & Khiên", item: "Mũ, áo, quần, giày", desc: "Chống chịu gấp đôi Protection thường nhưng chỉ tác dụng ở Nether.", conflict: "Xung đột nhóm Bảo Kê & Protection gốc" },
+  { name: "Bảo Kê Xứ End", lvl: "IV", cat: "Mũ, Giáp & Khiên", item: "Mũ, áo, quần, giày", desc: "Chống chịu gấp đôi Protection thường nhưng chỉ tác dụng ở The End.", conflict: "Xung đột nhóm Bảo Kê & Protection gốc" },
+  { name: "Kháng Hiệu Ứng Wither", lvl: "IV", cat: "Mũ, Giáp & Khiên", item: "Mũ, áo, quần, giày", desc: "Chống chịu tốt hơn trước hiệu ứng Wither và đầu lâu Wither bay tới.", conflict: "Xung đột nhóm Bảo Kê & Protection gốc" },
+  { name: "Giáp Chống Gai Nhọn", lvl: "IV", cat: "Mũ, Giáp & Khiên", item: "Mũ, áo, quần, giày", desc: "Giảm sát thương từ Gai (Thorns), bụi quả mọng và xương rồng.", conflict: "Xung đột nhóm Bảo Kê & Protection gốc" },
+  { name: "Chống Đạn Shulker", lvl: "I", cat: "Mũ, Giáp & Khiên", item: "Áo giáp", desc: "Có 10% cơ hội né sạch đạn bay lơ lửng của Shulker.", conflict: "Xung đột nhóm hiệu ứng Áo giáp" },
+  { name: "Mai Rùa Đứng Im Chống Đạn", lvl: "I", cat: "Mũ, Giáp & Khiên", item: "Áo giáp", desc: "Đứng im một chỗ thì tên, đinh ba và pháo hoa bắn tới tự rớt xuống đất.", conflict: "Xung đột nhóm hiệu ứng Áo giáp" },
+  { name: "Giáp Bom Cảm Tử", lvl: "III", cat: "Mũ, Giáp & Khiên", item: "Áo giáp", desc: "Bị đánh một phát là phát nổ y chang Creeper.", conflict: "Xung đột nhóm hiệu ứng Áo giáp" },
+  { name: "Giáp Nóng Như Lửa", lvl: "III", cat: "Mũ, Giáp & Khiên", item: "Áo giáp", desc: "Đứa nào đánh bạn là tự bốc cháy rực rỡ.", conflict: "Xung đột nhóm hiệu ứng Áo giáp" },
+  { name: "Giáp Lạnh Lẽo", lvl: "III", cat: "Mũ, Giáp & Khiên", item: "Áo giáp", desc: "Đứa nào đánh bạn là bị đóng băng tê tái.", conflict: "Xung đột nhóm hiệu ứng Áo giáp" },
+  { name: "Giáp Tắt Đèn", lvl: "III", cat: "Mũ, Giáp & Khiên", item: "Áo giáp", desc: "Đứa nào dám đánh bạn sẽ bị hiệu ứng Tối Đen Mực.", conflict: "Xung đột nhóm hiệu ứng Áo giáp" },
+  { name: "Móc Túi Dân Làng", lvl: "I", cat: "Mũ, Giáp & Khiên", item: "Áo giáp", desc: "Chuột phải để thó sạch đồ trong túi dân làng (đồ nó nhặt chứ không phải đồ bán!).", conflict: "Xung đột: Gõ Đầu Cho Ngoan" },
+  { name: "Bước Chân Không Nhảy", lvl: "III", cat: "Mũ, Giáp & Khiên", item: "Quần", desc: "Tăng độ cao bước chân 30% mỗi cấp; cấp III bước thẳng lên block 1m không cần nhảy.", conflict: "" },
+  { name: "Nhảy Như Thỏ Điên", lvl: "III", cat: "Mũ, Giáp & Khiên", item: "Quần", desc: "Bật nhảy cao vút như gắn lò xo vào chân.", conflict: "Xung đột: Quần Chuồn Lẹ, Rón Rén Nhanh" },
+  { name: "Quần Chuồn Lẹ", lvl: "I", cat: "Mũ, Giáp & Khiên", item: "Quần", desc: "Bị đánh trên mặt đất là tự dịch chuyển né trong bán kính 5 block.", conflict: "Xung đột: Nhảy Như Thỏ Điên, Rón Rén Nhanh" },
+  { name: "Khiên Đá Đít", lvl: "III", cat: "Mũ, Giáp & Khiên", item: "Khiên", desc: "Giơ khiên đỡ đòn thành công là đá văng kẻ đánh bạn ra xa (trong 8 block).", conflict: "" },
+  { name: "Khiên Giải Nghiệp", lvl: "I", cat: "Mũ, Giáp & Khiên", item: "Khiên", desc: "Giơ khiên lên là xóa sạch mọi hiệu ứng (chỉ tốn độ bền nếu có hiệu ứng xóa).", conflict: "Xung đột các phù phép Khiên khác" },
+  { name: "Khiên Bánh Mì No Nê", lvl: "III", cat: "Mũ, Giáp & Khiên", item: "Khiên", desc: "Cầm khiên là tự động no bụng, khỏi tốn công ăn uống.", conflict: "Xung đột các phù phép Khiên khác" },
+  { name: "Khiên Bê Tông Cốt Thép", lvl: "V", cat: "Mũ, Giáp & Khiên", item: "Khiên", desc: "Cầm khiên là được cộng thêm giáp cứng như đá.", conflict: "Xung đột các phù phép Khiên khác" },
+  { name: "Khiên Tăng Tim", lvl: "IV", cat: "Mũ, Giáp & Khiên", item: "Khiên", desc: "Cầm khiên lên là tăng giới hạn máu tối đa.", conflict: "Xung đột các phù phép Khiên khác" },
+  { name: "Khiên Hồi Sinh Ăn May", lvl: "I", cat: "Mũ, Giáp & Khiên", item: "Khiên", desc: "Còn 3.5 tim trở xuống mà bị đánh thì có 60% cơ hội rớt bình máu vương vãi.", conflict: "Xung đột các phù phép Khiên khác" },
+
+  // GIÀY & CÁNH ELYTRA
+  { name: "Giày Lò Xo Tưng Tửng", lvl: "III", cat: "Giày & Cánh Elytra", item: "Giày", desc: "Đi vào là nảy tưng tưng khắp bản đồ như bị tăng động.", conflict: "Xung đột nhóm Giày Tốc Độ & Tốc Độ Linh Hồn" },
+  { name: "Giày Tàng Hình Ngồi Thụp", lvl: "I", cat: "Giày & Cánh Elytra", item: "Giày", desc: "Cứ bấm ngồi (crouch) là tàng hình biến mất khỏi tầm mắt.", conflict: "Xung đột nhóm Giày Tốc Độ" },
+  { name: "Nhím Xanh Tốc Độ", lvl: "III", cat: "Giày & Cánh Elytra", item: "Giày", desc: "Chạy bộ nhanh như điện xẹt nhưng đi lén (sneak) bị chậm lại.", conflict: "Xung đột nhóm Giày Tốc Độ" },
+  { name: "Lạng Lách Đánh Võng", lvl: "I", cat: "Giày & Cánh Elytra", item: "Giày", desc: "Chạy nhanh + bấm Trái/Phải là lướt ngang né đòn cực gắt.", conflict: "Xung đột nhóm Giày Tốc Độ" },
+  { name: "Đạp Lá Bay Trên Không", lvl: "I", cat: "Giày & Cánh Elytra", item: "Giày", desc: "Nhảy giữa không trung sẽ tự đẻ ra block lá dưới chân nếu đủ chỗ.", conflict: "Xung đột nhóm Giày Tốc Độ" },
+  { name: "Chạy Nhanh Đường Mòn", lvl: "III", cat: "Giày & Cánh Elytra", item: "Giày", desc: "Tăng tốc độ chạy khi đi trên đường đất mòn (Dirt Path).", conflict: "Xung đột nhóm Giày Tốc Độ" },
+  { name: "Lướt Cát Sa Mạc", lvl: "III", cat: "Giày & Cánh Elytra", item: "Giày", desc: "Chạy nhanh hơn hẳn khi đi trên cát.", conflict: "Xung đột nhóm Giày Tốc Độ" },
+  { name: "Chạy Nhanh Ở End", lvl: "III", cat: "Giày & Cánh Elytra", item: "Giày", desc: "Tăng tốc độ chạy vù vù khi đang ở trong The End.", conflict: "Xung đột nhóm Giày Tốc Độ" },
+  { name: "Chân Nóng Chống Cóng / Dung Nham", lvl: "II", cat: "Giày & Cánh Elytra", item: "Giày", desc: "Miễn nhiễm cóng, đi qua mặt lava biến lava thành khối Magma để lướt qua.", conflict: "Xung đột nhóm Walker & Frost Walker" },
+  { name: "Chân Nóng Chảy Tuyết", lvl: "II", cat: "Giày & Cánh Elytra", item: "Giày", desc: "Đi qua tới đâu là tuyết tự tan chảy tới đó.", conflict: "Xung đột nhóm Walker" },
+  { name: "Bước Chân Xanh Mướt", lvl: "II", cat: "Giày & Cánh Elytra", item: "Giày", desc: "Đi qua đất trọc là tự biến thành cỏ xanh mơn mởn.", conflict: "Xung đột nhóm Walker" },
+  { name: "Chân Phát Điện", lvl: "I", cat: "Giày & Cánh Elytra", item: "Giày", desc: "Đi ngang qua dây Redstone là tự cấp điện chớp nhoáng.", conflict: "Xung đột nhóm Walker" },
+  { name: "Múa Quạt Trồng Cây", lvl: "I", cat: "Giày & Cánh Elytra", item: "Giày", desc: "Ngồi xuống nhún nhảy (sneak) là cây trồng xung quanh lớn như thổi.", conflict: "Xung đột nhóm Walker" },
+  { name: "Chân Thỏ Hên Vãi", lvl: "V", cat: "Giày & Cánh Elytra", item: "Giày", desc: "Tăng chỉ số May Mắn (Luck) khi đi giày này.", conflict: "" },
+  { name: "Giày Gọi Thử Thách", lvl: "I", cat: "Giày & Cánh Elytra", item: "Giày", desc: "Nhận hiệu ứng Trial Omen liên tục nhưng giày bị mòn dần độ bền.", conflict: "" },
+  { name: "Luồng Khí Nóng Nâng Đỡ", lvl: "III", cat: "Giày & Cánh Elytra", item: "Cánh Elytra", desc: "Bay Elytra ngang qua lava, magma hay lửa là được đẩy bay vút lên.", conflict: "" },
+  { name: "Tiếp Nhiên Liệu Tự Động", lvl: "I", cat: "Giày & Cánh Elytra", item: "Cánh Elytra", desc: "Đang bay lướt mà bắn hết pháo hoa trên tay thì tự rút cái giống hệt trong túi bù vào.", conflict: "Xung đột: Bước Chân Mặt Trăng" },
+  { name: "Bước Chân Mặt Trăng", lvl: "III", cat: "Giày & Cánh Elytra", item: "Cánh Elytra, Giáp Ngựa", desc: "Giảm trọng lực khi trang bị, bay nhảy nhẹ tênh.", conflict: "Xung đột: Tiếp Nhiên Liệu Tự Động, Ngựa Bay Lên Giời" },
+  { name: "Mặt Dày / Mũ Chống Đập Mặt", lvl: "IV", cat: "Giày & Cánh Elytra", item: "Cánh Elytra, Mũ", desc: "Giảm sát thương khi dùng Elytra bay thẳng mặt vào tường.", conflict: "Xung đột: Hạ Cánh An Toàn" },
+  { name: "Hạ Cánh An Toàn", lvl: "V", cat: "Giày & Cánh Elytra", item: "Cánh Elytra", desc: "Tăng độ cao rơi an toàn khi bay Elytra, đỡ chết oan.", conflict: "Xung đột: Mặt Dày Đâm Tường" },
+  { name: "Bay Nhẹ Như Bông / Giáp Bầu Trời", lvl: "III-IV", cat: "Giày & Cánh Elytra", item: "Cánh Elytra", desc: "Giảm trọng lực lượn 15%/cấp và tăng khả năng chống chịu mọi sát thương trên Elytra.", conflict: "" },
+  { name: "Khổng Lồ Hóa", lvl: "V", cat: "Giày & Cánh Elytra", item: "Áo giáp, Elytra, Giáp thú", desc: "Mặc vào là người phình to ra và bước qua bậc cao dễ dàng.", conflict: "Xung đột: Thu Nhỏ Tí Hon" },
+  { name: "Thu Nhỏ Tí Hon", lvl: "V", cat: "Giày & Cánh Elytra", item: "Áo giáp, Elytra, Giáp thú, Dây Ghast", desc: "Teo nhỏ kích thước cơ thể và bước chân thấp lại.", conflict: "Xung đột: Khổng Lồ Hóa" },
+
+  // CÔNG CỤ & TỰ SỬA
+  { name: "Tự Nung Lò Di Động", lvl: "I", cat: "Công cụ & Tự sửa", item: "Cuốc, xẻng, cuốc chim, rìu", desc: "Đào là đồ rớt ra đã được nung sẵn (quặng sắt ra thỏi sắt...).", conflict: "Xung đột: Silk Touch, Fortune" },
+  { name: "Đào Nhanh Như Máy Xúc", lvl: "III", cat: "Công cụ & Tự sửa", item: "Cúp, rìu, xẻng, cuốc, kéo", desc: "Cầm trên tay chính là có hiệu ứng Haste đào sướng tay.", conflict: "Xung đột: Gia Tài (Fortune)" },
+  { name: "Hút Đồ Tham Lam", lvl: "III-V", cat: "Công cụ & Tự sửa", item: "Công cụ, kiếm", desc: "Hút sạch đồ rơi (và XP) trong bán kính tới 9–10 block thẳng vào túi.", conflict: "Xung đột: Tay Càng Cua, Lời Nguyền Phá Gia Chi Tử" },
+  { name: "Tay Càng Cua Dài Ngoằng", lvl: "III", cat: "Công cụ & Tự sửa", item: "Công cụ & Kiếm", desc: "Tăng tầm với khi đập block và đánh nhau, đứng xa khịa cho an toàn.", conflict: "Xung đột: Hút Đồ Tham Lam, Lời Nguyền Tay Cụt" },
+  { name: "Cày Ruộng Diện Rộng", lvl: "III", cat: "Công cụ & Tự sửa", item: "Cuốc", desc: "Chuột trái phát là xới đất cả mảng to, đỡ mỏi tay.", conflict: "Xung đột: Silk Touch, Efficiency, Thu Hoạch Tự Trồng Lại" },
+  { name: "Thu Hoạch Tự Trồng Lại", lvl: "I", cat: "Công cụ & Tự sửa", item: "Cuốc", desc: "Gặt cây chín phát là tự động gieo hạt trồng lại ngay tại chỗ.", conflict: "Xung đột: Silk Touch, Efficiency, Cày Ruộng Diện Rộng" },
+  { name: "Học Giả Đào Đá", lvl: "III", cat: "Công cụ & Tự sửa", item: "Công cụ", desc: "Đào block rớt ra nhiều kinh nghiệm hơn.", conflict: "Xung đột: Học Giả Chém Quái" },
+  { name: "Cần Câu Bắt Cóc", lvl: "III", cat: "Công cụ & Tự sửa", item: "Cần câu", desc: "Móc trúng quái rồi giật cần là lôi cổ nó bay thẳng về phía bạn.", conflict: "" },
+  { name: "Giật Đồ Công Khai", lvl: "III", cat: "Công cụ & Tự sửa", item: "Cần câu", desc: "Quăng cần câu trúng quái rồi giật phát là cướp luôn món đồ trên tay nó.", conflict: "" },
+  { name: "Cần Thủ Lão Luyện", lvl: "III", cat: "Công cụ & Tự sửa", item: "Cần câu", desc: "Câu cá nhận được nhiều kinh nghiệm hơn hẳn.", conflict: "" },
+  { name: "Thợ Sửa Mát Tay", lvl: "I", cat: "Công cụ & Tự sửa", item: "Mọi thứ", desc: "Giữ chi phí sửa đồ trên đe luôn rẻ bèo (không tăng level).", conflict: "Xung đột: Mending, Lời Nguyền Rỉ Sét & các Tự Sửa khác" },
+  { name: "Ăn Đòn Để Sửa Đồ", lvl: "V", cat: "Công cụ & Tự sửa", item: "Mọi thứ", desc: "Cứ bị quái đánh là trang bị và công cụ tự động được sửa chữa.", conflict: "Xung đột: Mending & các Tự Sửa khác" },
+  { name: "Tự Sửa Dưới Nắng", lvl: "III", cat: "Công cụ & Tự sửa", item: "Mọi đồ có độ bền", desc: "Đứng dưới trời nắng ban ngày là đồ tự hồi độ bền.", conflict: "Xung đột: Mending & các Tự Sửa khác" },
+  { name: "Tự Sửa Dưới Trăng", lvl: "III", cat: "Công cụ & Tự sửa", item: "Mọi đồ có độ bền", desc: "Đứng dưới bầu trời đêm thoáng đãng là đồ tự hồi độ bền.", conflict: "Xung đột: Mending & các Tự Sửa khác" },
+  { name: "Tự Sửa Dưới Mưa", lvl: "III", cat: "Công cụ & Tự sửa", item: "Mọi đồ có độ bền", desc: "Trời mưa ướt nhẹp là đồ tự động hồi độ bền từ từ.", conflict: "Xung đột: Mending & các Tự Sửa khác" },
+  { name: "Tự Sửa Dưới Nước", lvl: "III", cat: "Công cụ & Tự sửa", item: "Mọi đồ có độ bền", desc: "Lặn xuống nước là đồ tự động hồi độ bền từ từ.", conflict: "Xung đột: Mending & các Tự Sửa khác" },
+  { name: "Tự Sửa Ở Địa Ngục", lvl: "III", cat: "Công cụ & Tự sửa", item: "Mọi đồ có độ bền", desc: "Đem xuống Nether là đồ tự hồi độ bền từ từ.", conflict: "Xung đột: Mending & các Tự Sửa khác" },
+  { name: "Tự Sửa Ở Xứ End", lvl: "III", cat: "Công cụ & Tự sửa", item: "Mọi đồ có độ bền", desc: "Đem qua The End là đồ tự hồi độ bền từ từ.", conflict: "Xung đột: Mending & các Tự Sửa khác" },
+
+  // THÚ CƯNG & YÊN CƯỠI
+  { name: "Hồn Gấu Hổ Báo", lvl: "I", cat: "Thú cưng & Yên cưỡi", item: "Giáp Sói", desc: "Nhập hồn gấu chiến vào giáp sói cho con pet trâu chó hơn.", conflict: "Xung đột nhóm Hồn Thú" },
+  { name: "Hồn Lợn Rừng Húc", lvl: "I", cat: "Thú cưng & Yên cưỡi", item: "Giáp Sói", desc: "Nhập hồn heo rừng vào giáp sói, húc đâu nát đó.", conflict: "Xung đột nhóm Hồn Thú" },
+  { name: "Hồn Bọ Cạp Độc", lvl: "I", cat: "Thú cưng & Yên cưỡi", item: "Giáp Sói", desc: "Nhập hồn bọ cạp vào giáp sói, cắn con nào thấm độc con đó.", conflict: "Xung đột nhóm Hồn Thú" },
+  { name: "Hồn Ma Bất Tử", lvl: "I", cat: "Thú cưng & Yên cưỡi", item: "Giáp Sói", desc: "Sói gần như bất tử nhưng sát thương bằng 0, chỉ để làm cảnh.", conflict: "Xung đột nhóm Hồn Thú" },
+  { name: "Sói Đánh Hơi Phát Sáng", lvl: "III", cat: "Thú cưng & Yên cưỡi", item: "Giáp Sói", desc: "Sói di chuyển tới đâu là làm quái xung quanh phát sáng tới đó.", conflict: "Xung đột: Chó Nhặt Rác" },
+  { name: "Chó Nhặt Rác", lvl: "I", cat: "Thú cưng & Yên cưỡi", item: "Giáp Sói", desc: "Có tỷ lệ nhỏ con sói đi tha đồ loot về cho chủ.", conflict: "Xung đột: Sói Đánh Hơi Phát Sáng" },
+  { name: "Ngựa Bay Lên Giời", lvl: "I", cat: "Thú cưng & Yên cưỡi", item: "Giáp Ngựa", desc: "Cưỡi ngựa là bay thẳng lên tới 30 block, xuống ngựa có Slow Falling hạ cánh an toàn.", conflict: "Xung đột: Bước Chân Mặt Trăng" },
+  { name: "Phi Nước Đại", lvl: "III", cat: "Thú cưng & Yên cưỡi", item: "Yên cưỡi", desc: "Cưỡi thú có yên này là chạy nhanh như gắn tên lửa.", conflict: "Xung đột: Lướt Sóng Cưỡi Thú" },
+  { name: "Lướt Sóng Cưỡi Thú", lvl: "III", cat: "Thú cưng & Yên cưỡi", item: "Yên cưỡi", desc: "Tăng tốc độ bơi cho con thú đang gắn yên.", conflict: "Xung đột: Phi Nước Đại" },
+  { name: "Đóng Cọc Tại Chỗ", lvl: "I", cat: "Thú cưng & Yên cưỡi", item: "Yên cưỡi, Dây cương Ghast", desc: "Xuống yên là neo cứng con thú tại chỗ, khỏi chạy rông.", conflict: "" },
+  { name: "Cánh Quạt Phản Lực", lvl: "V", cat: "Thú cưng & Yên cưỡi", item: "Dây cương Ghast", desc: "Tăng tốc độ bay cho Happy Ghast lên tầm cao mới.", conflict: "" },
+
+  // HÀO QUANG
+  { name: "15 Phù Phép Hào Quang (Aura)", lvl: "I", cat: "Hào quang (Aura)", item: "Mũ", desc: "Gồm: Cục Súc, Thủy Cung, Âm Vang, Lấp Lánh, Ender, Bốc Cháy, Thánh Thiện, Thả Thính, Xanh Tươi, Bùn Đất, Điềm Gở, Bợt Bạt, Tia Lửa, Nhầy Nhụa, Thử Thách. Tạo hiệu ứng hạt quanh bạn, pet và đạn bắn ra.", conflict: "Tất cả 15 Aura loại trừ lẫn nhau" },
+
+  // LỜI NGUYỀN
+  { name: "Lời Nguyền Rởm Đời", lvl: "I", cat: "Lời nguyền", item: "Mọi đồ có độ bền", desc: "Mỗi lần hao độ bền hao thêm 3, đồ mòn rất nhanh.", conflict: "" },
+  { name: "Lời Nguyền Đồ Tàu", lvl: "I", cat: "Lời nguyền", item: "Vũ khí cận chiến", desc: "Vũ khí tụt độ bền nhanh như tụt quần.", conflict: "" },
+  { name: "Lời Nguyền Tay Mỡ", lvl: "I", cat: "Lời nguyền", item: "Công cụ, kiếm", desc: "10% mỗi lần đánh hoặc đập block là rớt luôn món đang cầm xuống đất.", conflict: "" },
+  { name: "Lời Nguyền Bồ Tát Sống", lvl: "I", cat: "Lời nguyền", item: "Vũ khí", desc: "50% mỗi đòn là hồi máu cho mục tiêu (2–4 tim). Với undead thì lại gây sát thương.", conflict: "" },
+  { name: "Lời Nguyền Đánh Bay Mất Dấu", lvl: "I", cat: "Lời nguyền", item: "Vũ khí", desc: "50% mỗi đòn là mục tiêu bị dịch chuyển ra sau lưng bạn (trừ Ender Dragon).", conflict: "" },
+  { name: "Lời Nguyền Tự Bóp Dái", lvl: "I", cat: "Lời nguyền", item: "Vũ khí", desc: "40% mỗi đòn là chính bạn nhận 2 đến 4 sát thương phép.", conflict: "" },
+  { name: "Lời Nguyền Thổi Bay", lvl: "I", cat: "Lời nguyền", item: "Kiếm, giáo", desc: "Chém trúng địch lại nổ luồng gió hất văng nó đi, mất công đuổi theo.", conflict: "" },
+  { name: "Lời Nguyền Bay Màu Bất Tử", lvl: "I", cat: "Lời nguyền", item: "Kiếm, giáo", desc: "Có tỷ lệ nhỏ đang đánh nhau tự dưng lăn ra chết lãng xẹt.", conflict: "" },
+  { name: "Lời Nguyền Tàng Hình Cho Địch", lvl: "I", cat: "Lời nguyền", item: "Kiếm, giáo", desc: "Chém trúng nó xong nó tàng hình mất tiêu luôn, tự làm khó mình.", conflict: "" },
+  { name: "Lời Nguyền Nhân Phẩm Xoay Tua", lvl: "I", cat: "Lời nguyền", item: "Mọi công cụ", desc: "Mỗi phát đánh là tự quay xổ số đổi sạch enchant trên vũ khí.", conflict: "" },
+  { name: "Lời Nguyền Tay Cụt", lvl: "I", cat: "Lời nguyền", item: "Công cụ", desc: "Rút ngắn tầm với khi đập block và đánh nhau, đứng sát rạt mới tới.", conflict: "Xung đột: Tay Càng Cua Dài Ngoằng" },
+  { name: "Lời Nguyền Phá Gia Chi Tử", lvl: "I", cat: "Lời nguyền", item: "Công cụ", desc: "Hủy diệt sạch mọi vật phẩm rơi trong bán kính 3 block, khỏi nhặt luôn.", conflict: "Xung đột: Hút Đồ Tham Lam" },
+  { name: "Lời Nguyền Cúp Bất Tử", lvl: "I", cat: "Lời nguyền", item: "Công cụ", desc: "Biến công cụ thành Totem cứu mạng (nhưng coi chừng mất đồ khi kích hoạt).", conflict: "" },
+  { name: "Lời Nguyền Rỉ Sét", lvl: "I", cat: "Lời nguyền", item: "Mọi đồ có độ bền", desc: "Dính nước mưa hoặc lặn biển là đồ tự mục nát dần.", conflict: "Xung đột: Mending & nhóm Tự Sửa" },
+  { name: "Lời Nguyền Ngứa Đít", lvl: "I", cat: "Lời nguyền", item: "Mũ, áo, quần, giày", desc: "Đứng im một chỗ là ăn đòn cho chừa cái tật lười.", conflict: "" },
+  { name: "Lời Nguyền Chia Đau Với Pet", lvl: "I", cat: "Lời nguyền", item: "Mũ, áo, quần, giày", desc: "Thú cưng của bạn bị ăn đòn là bạn cũng mất máu theo.", conflict: "" },
+  { name: "Lời Nguyền Dắt Bò Lết", lvl: "I", cat: "Lời nguyền", item: "Mũ, áo, quần, giày", desc: "Cứ cầm dây buộc thú dắt đi là bị chậm rì như rùa.", conflict: "" },
+  { name: "Lời Nguyền Mù Tịt / Cận Thị / Mù Màu", lvl: "I", cat: "Lời nguyền", item: "Mũ", desc: "Mù Tịt (tối thui), Cận Thị 10 Độ (mờ màn hình), Mù Màu (xám xịt), Lộn Ngược Đời (lật trái phải).", conflict: "Xung đột lẫn nhau & Kính Nhìn Đêm" },
+  { name: "Lời Nguyền Mắt Quái Vật (4 loại)", lvl: "I", cat: "Lời nguyền", item: "Mũ", desc: "Mắt Creeper (xanh lè), Mắt Enderman (đảo màu), Mắt Nhện (đa mắt), Mắt Hư Không (ảo giác).", conflict: "Xung đột lẫn nhau & Kính Nhìn Đêm" }
+];
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+function renderEnchants(list) {
+  const tbody = document.getElementById('enchantTableBody');
+  document.getElementById('resultCount').textContent = `Đang hiển thị: ${list.length} mục`;
+  tbody.innerHTML = list.map(e => {
+    const isCurse = e.cat === 'Lời nguyền';
+    return `
+      <tr>
+        <td><div class="ench-name ${isCurse ? 'ench-curse' : ''}">${e.name}</div></td>
+        <td><span class="ench-lvl">${e.lvl}</span></td>
+        <td><div class="ench-item">${e.item}</div></td>
+        <td>
+          <div>${e.desc}</div>
+          ${e.conflict ? `<div class="ench-conflict">${e.conflict}</div>` : ''}
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function filterEnchants() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  const cat = document.getElementById('catFilter').value;
+  const filtered = ENCHANTS.filter(e => {
+    const matchCat = (cat === 'ALL') || (e.cat === cat);
+    const matchText = !q || e.name.toLowerCase().includes(q) || e.item.toLowerCase().includes(q) || e.desc.toLowerCase().includes(q);
+    return matchCat && matchText;
+  });
+  renderEnchants(filtered);
+}
+
+renderEnchants(ENCHANTS);
+</script>
+</body>
+</html>
